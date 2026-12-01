@@ -28,12 +28,12 @@ See the [Full documentation](https://dev.shuwari.africa/version/docs/) for detai
 
 ### sbt Plugin
 
-> **Note:** Requires sbt 2.x.
+> **Note:** Requires sbt 2.1 or later.
 
 Add to `project/plugins.sbt`:
 
 ```scala
-addSbtPlugin("africa.shuwari" % "sbt-version" % "0.10.0")
+addSbtPlugin("africa.shuwari" % "sbt-version" % "0.11.0")
 ```
 
 The plugin automatically derives and sets `version` for all projects.
@@ -41,7 +41,7 @@ The plugin automatically derives and sets `version` for all projects.
 ### Library
 
 ```scala
-//> using dep "africa.shuwari::version::0.10.0"
+//> using dep "africa.shuwari::version::0.11.0"
 
 import version.semver.*
 
@@ -79,7 +79,7 @@ fix: Handle edge case               # Patch increment
 ```
 
 During initial development (major version `0`), a `major`/`breaking` change advances the minor component; `1.0.0` is
-reached with an explicit `target: 1.0.0` or `version: major: 1`.
+reached only with `stable`, `target: 1.0.0` or `version: major: 1`.
 
 ## Modules
 
@@ -89,7 +89,7 @@ reached with an explicit `target: 1.0.0` or `version: major: 1`.
 | `version-resolution` | JVM, Native     | Git-based version derivation            |
 | `version-eff`        | JVM, Native     | Derivation as a cats-effect program     |
 | `version-cli`        | Native          | CLI binary (shipped on GitHub Releases) |
-| `sbt-version`        | sbt 2.x         | Build integration                       |
+| `sbt-version`        | sbt 2.1+        | Build integration                       |
 
 ---
 
