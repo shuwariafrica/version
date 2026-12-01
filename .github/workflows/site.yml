@@ -1,0 +1,158 @@
+name: "Site"
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ci_run_id:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose documentation site to deploy; its artefacts must already be on Maven Central"
+        required: true
+        type: string
+      ci_run_id:
+        description: "CI run on that tag that built the site"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+    steps:
+      - name: Verify CI Run and Maven Central
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+        run: |
+          run_json=$(gh api "repos/${{ github.repository }}/actions/runs/$CI_RUN_ID")
+          tag_sha=$(gh api "repos/${{ github.repository }}/commits/$TAG" --jq .sha)
+          if [[ "$(jq -r .conclusion <<< "$run_json")" != "success" ]]; then
+            echo "::error::CI run $CI_RUN_ID did not succeed."
+            exit 1
+          fi
+          if [[ "$(jq -r .head_branch <<< "$run_json")" != "$TAG" || "$(jq -r .head_sha <<< "$run_json")" != "$tag_sha" ]]; then
+            echo "::error::CI run $CI_RUN_ID did not run on $TAG ($tag_sha)."
+            exit 1
+          fi
+          version=${TAG#v}
+          pom="https://repo1.maven.org/maven2/africa/shuwari/version_3/$version/version_3-$version.pom"
+          for _ in $(seq 20); do
+            curl -sfI "$pom" >/dev/null && exit 0
+            sleep 30
+          done
+          echo "::error::$version is not on Maven Central."
+          exit 1
+
+  site:
+    name: Release Documentation Site
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy-pages.outputs.page_url }}
+    steps:
+      - name: Download Pages Artefact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: pages-download
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Pages Artefact
+        run: |
+          mkdir -p site
+          tar -xf pages-download/artifact.tar -C site
+
+      - name: Upload Pages Artefact
+        # deploy-pages reads only this run's artefacts.
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Deploy to GitHub Pages
+        id: deploy-pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Download Rendered README
+        if: ${{ !contains(inputs.tag, '-') }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: readme
+          path: readme
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Mint Release Bot Token
+        id: release-bot
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
+      - name: Update README on Main
+        if: ${{ !contains(inputs.tag, '-') }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        with:
+          github-token: ${{ steps.release-bot.outputs.token }}
+          script: |
+            const fs = require('fs');
+            const rendered = fs.readFileSync('readme/README.md', 'utf8');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const path = 'README.md';
+
+            const { data: mainReadme } = await github.rest.repos.getContent({ owner, repo, path, ref: 'main' });
+            const current = Buffer.from(mainReadme.content, 'base64').toString('utf8');
+            if (current === rendered) {
+              core.info(`README on main already matches rendered output for ${process.env.RELEASE_TAG}`);
+              return;
+            }
+
+            await github.rest.repos.createOrUpdateFileContents({
+              owner, repo, path,
+              message: `Update README for ${process.env.RELEASE_TAG}`,
+              content: Buffer.from(rendered).toString('base64'),
+              sha: mainReadme.sha,
+              branch: 'main',
+            });
+            core.info(`Update README for ${process.env.RELEASE_TAG}`);
+
+      - name: Finalise GitHub Release
+        env:
+          GH_TOKEN: ${{ steps.release-bot.outputs.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          prerelease_flag=""
+          if [[ "$TAG" == *-* ]]; then
+            prerelease_flag="--prerelease"
+          fi
+          gh release edit "$TAG" \
+            --repo "${{ github.repository }}" \
+            --verify-tag \
+            --draft=false \
+            $prerelease_flag
