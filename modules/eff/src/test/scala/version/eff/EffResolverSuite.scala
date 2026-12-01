@@ -15,6 +15,7 @@
  ****************************************************************************/
 package version.eff
 
+import boilerplate.ErrorTest
 import boilerplate.effect.Eff
 import boilerplate.effect.RetryPolicy
 import cats.effect.unsafe.implicits.global
@@ -41,7 +42,7 @@ class EffResolverSuite extends FunSuite, TestRepoSupport:
 
   private def config(repo: Path): ResolutionConfig[SemVer] = ResolutionConfig.default[SemVer](repo.toString)
 
-  private def ran[E <: Throwable, A](eff: Eff[E, A])(using scala.reflect.TypeTest[Throwable, E]): Either[E, A] =
+  private def ran[E <: Throwable, A](eff: Eff[E, A])(using ErrorTest[E]): Either[E, A] =
     eff.either.absolve.unsafeRunSync()
 
   // Records whether the bracket closed the repository it opened; every other operation is the real backend's.

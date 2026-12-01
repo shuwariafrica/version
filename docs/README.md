@@ -28,7 +28,7 @@ See the [Full documentation](https://dev.shuwari.africa/version/docs/) for detai
 
 ### sbt Plugin
 
-> **Note:** Requires sbt 2.x.
+> **Note:** Requires sbt 2.1 or later.
 
 Add to `project/plugins.sbt`:
 
@@ -89,7 +89,7 @@ reached only with `stable`, `target: 1.0.0` or `version: major: 1`.
 | `version-resolution` | JVM, Native     | Git-based version derivation            |
 | `version-eff`        | JVM, Native     | Derivation as a cats-effect program     |
 | `version-cli`        | Native          | CLI binary (shipped on GitHub Releases) |
-| `sbt-version`        | sbt 2.x         | Build integration                       |
+| `sbt-version`        | sbt 2.1+        | Build integration                       |
 
 ---
 

@@ -17,7 +17,7 @@ integration.
 | `version-resolution` | JVM, Native     | Automatic version derivation from Git      |
 | `version-eff`        | JVM, Native     | Derivation as a cats-effect program        |
 | `version-cli`        | Native          | CLI binary (shipped on GitHub Releases)    |
-| `sbt-version`        | sbt 2.x         | Build integration                          |
+| `sbt-version`        | sbt 2.1+        | Build integration                          |
 
 ```scala
 // Core library

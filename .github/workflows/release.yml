@@ -156,7 +156,7 @@ jobs:
 
       - name: Publish Artefacts
         # `--server` as in run-sbt.sh; set inline because this job bypasses it (see the container note above).
-        run: sbt --server publishSigned sonaUpload sonaRelease
+        run: sbt --server publishSigned sonaRelease
         env:
           SONATYPE_USERNAME: ${{ secrets.OSS_PUBLISH_USER }}
           SONATYPE_PASSWORD: ${{ secrets.OSS_PUBLISH_USER_PASSPHRASE }}

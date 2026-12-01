@@ -84,24 +84,21 @@ val `version-cli` =
     .settings(libraryDependencies += Libraries.scopt)
     .settings(Compile / run / mainClass := Some("version.cli.CLI"))
     .settings(buildInfoSettings)
+    .dependsOn(`version-resolution`)
+    .dependsOn(`version-testkit` % Test)
     .jvmPlatform(
-      scalaVersions = Seq(Libraries.cliScala3.revision),
-      axisValues = Nil,
-      configure = (p: Project) =>
-        p.dependsOn(`version-resolution`.jvm(Libraries.scala3.revision), `version-testkit`.jvm(Libraries.scala3.revision) % Test)
-          .settings(jvmSettings *)
-          .settings(
-            run / fork := true,
-            Test / fork := true,
-            Test / envVars += "GNUPGHOME" -> (file(sys.props("java.io.tmpdir")) / "version-gnupg-cli-jvm").getAbsolutePath
-          )
+      scalaVersions = Seq(Libraries.scala3.revision),
+      settings = jvmSettings ++ Seq(
+        run / fork := true,
+        Test / fork := true,
+        Test / envVars += "GNUPGHOME" -> (file(sys.props("java.io.tmpdir")) / "version-gnupg-cli-jvm").getAbsolutePath
+      )
     )
     .nativePlatform(
-      scalaVersions = Seq(Libraries.cliScala3.revision),
+      scalaVersions = Seq(Libraries.scala3.revision),
       axisValues = Nil,
       configure = (p: Project) =>
-        p.dependsOn(`version-resolution`.native(Libraries.scala3.revision), `version-testkit`.native(Libraries.scala3.revision) % Test)
-          .settings(NativePlatformPlugin.applicationSettings *)
+        p.settings(NativePlatformPlugin.applicationSettings *)
           .enablePlugins(Libgit2Build, ActionsPublish)
           .settings(
             Test / envVars += "GNUPGHOME" -> (NativePlatformPlugin.nativeTempDirectory / "version-gnupg-cli-native").getAbsolutePath)
@@ -135,9 +132,9 @@ val `version-jvm` =
       `version-testkit`,
       `version-resolution`,
       `version-eff`,
+      `version-cli`,
       `sbt-version`
     )
-    .aggregate(`version-cli`.jvm(Libraries.cliScala3.revision): ProjectReference)
 
 val `version-native` =
   projectMatrix
@@ -149,9 +146,9 @@ val `version-native` =
       version,
       `version-testkit`,
       `version-resolution`,
-      `version-eff`
+      `version-eff`,
+      `version-cli`
     )
-    .aggregate(`version-cli`.native(Libraries.cliScala3.revision): ProjectReference)
 
 val `version-js` =
   projectMatrix
