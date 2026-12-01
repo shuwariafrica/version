@@ -132,13 +132,21 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
+      - name: Trust the Checkout
+        # The job runs as root on a workspace owned by the runner's user, and checkout trusts it only for its own git
+        # calls; without this every later git call (the submodule SHA, version derivation, the key import) sees no
+        # repository. run-sbt.sh does the same for CI's containers.
+        run: git config --global --add safe.directory '*'
+
       - name: Setup Coursier Cache
         uses: coursier/cache-action@ee0650f98295f27a505e4bfd284c9bfaa913a465 # v9.0.1
 
       - name: Resolve libgit2 SHA
         id: libgit2
         shell: bash
-        run: echo "sha=$(git -C vendor/libgit2 rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          sha=$(git -C vendor/libgit2 rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Cache libgit2 Build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
