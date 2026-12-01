@@ -35,4 +35,4 @@ integration.
 
 - **`version-cli`:** Command-line application
 
-- **`sbt-version`:** sbt 2.x build integration ([[version.sbt.VersionPlugin VersionPlugin]])
+- **`sbt-version`:** sbt 2.1+ build integration ([[version.sbt.VersionPlugin VersionPlugin]])

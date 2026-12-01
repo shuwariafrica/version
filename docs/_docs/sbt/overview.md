@@ -73,7 +73,7 @@ versionResolver := VersionResolver.withDefaults[SemVer]
 
 ## Requirements
 
-- **sbt 2.x**
+- **sbt 2.1 or later**
 - **Git repository** - detached worktrees supported via `versionBranchOverride`
 
 If your CI fetches shallow clones, ensure relevant tags are present. For detached HEAD builds, supply the branch via
