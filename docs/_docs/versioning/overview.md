@@ -12,6 +12,16 @@ libraryDependencies += "africa.shuwari" %%% "version-resolution" % "@VERSION@"
 
 Available on JVM and Scala Native.
 
+On Scala Native the library reads repositories through libgit2, which your build links. Install libgit2 1.9 with its
+headers from your platform's package manager, then link it:
+
+```scala
+nativeConfig ~= (c => c.withLinkingOptions(c.linkingOptions :+ "-lgit2"))
+```
+
+Where libgit2 sits outside the compiler's default search paths, as under Homebrew, add `-I<prefix>/include` to the
+compile options and `-L<prefix>/lib` to the linking options.
+
 ## Mode Selection
 
 | Condition                                                 | Result                                           |

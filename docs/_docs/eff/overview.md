@@ -21,6 +21,8 @@ pool, and a binary linked without threads fails at link time rather than at run 
 nativeConfig ~= (_.withMultithreading(true))
 ```
 
+It links libgit2 as well, set up as for [version derivation](../versioning/overview.md).
+
 Everything here is expressed with [Eff](https://github.com/shuwariafrica/boilerplate), the typed-error effect the
 `africa.shuwari` libraries share. Resolution's own failures ride its typed channel natively, so a
 `ResolutionError` is a value you observe or recover from rather than a throwable you catch.
