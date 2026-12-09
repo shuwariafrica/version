@@ -6,6 +6,6 @@ object Libraries:
   val jdkRelease: Int = 21
   val boilerplate: ModuleID = "africa.shuwari" %% "boilerplate" % "0.15.2"
   val boilerplateEffect: ModuleID = "africa.shuwari" %% "boilerplate-effect" % "0.15.2"
-  val jgit: ModuleID = "org.eclipse.jgit" % "org.eclipse.jgit" % "7.8.1.202611041320-r"
+  val jgit: ModuleID = "org.eclipse.jgit" % "org.eclipse.jgit" % "8.0.0.202612020050-r"
   val munit: ModuleID = "org.scalameta" %% "munit" % "1.3.6"
   val scopt: ModuleID = "com.github.scopt" %% "scopt" % "4.2.0"
