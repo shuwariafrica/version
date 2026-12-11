@@ -121,7 +121,7 @@ jobs:
     # sbt share one filesystem; avoids bind-mounting the host's ~/.gnupg (with
     # its gpg-agent socket) into a separate `docker run`.
     runs-on: ubuntu-24.04
-    container: shuwariafrica/el10-jdk:21@sha256:06f9ac141b63cd2205a19437b37ba0ee38d92709eddbbf18e954a2cba53ea8cd
+    container: shuwariafrica/el10-jdk:25@sha256:e3e1e3d1a486427e4df28b7d0b1671c15256f18125f4229b266339d8e1be9ca4
     # `sonaRelease` waits until Central has published.
     timeout-minutes: 360
     permissions:

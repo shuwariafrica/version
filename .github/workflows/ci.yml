@@ -26,19 +26,11 @@ env:
 
 jobs:
   test_jvm:
-    name: "jvm / jdk-${{ matrix.java }} / tests"
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - java: 21
-            dockerImage: shuwariafrica/el10-jdk:21@sha256:06f9ac141b63cd2205a19437b37ba0ee38d92709eddbbf18e954a2cba53ea8cd
-          - java: 25
-            dockerImage: shuwariafrica/el10-jdk:25@sha256:e3e1e3d1a486427e4df28b7d0b1671c15256f18125f4229b266339d8e1be9ca4
+    name: "jvm / tests"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      DOCKER_IMAGE: ${{ matrix.dockerImage }}
+      DOCKER_IMAGE: shuwariafrica/el10-jdk:25@sha256:e3e1e3d1a486427e4df28b7d0b1671c15256f18125f4229b266339d8e1be9ca4
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -379,7 +371,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      DOCKER_IMAGE: shuwariafrica/el10-jdk:21@sha256:06f9ac141b63cd2205a19437b37ba0ee38d92709eddbbf18e954a2cba53ea8cd
+      DOCKER_IMAGE: shuwariafrica/el10-jdk:25@sha256:e3e1e3d1a486427e4df28b7d0b1671c15256f18125f4229b266339d8e1be9ca4
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
